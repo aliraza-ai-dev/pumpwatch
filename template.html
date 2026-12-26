@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PumpWatch | Cycle review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193337;background:#f1f5f3;font:15px/1.55 system-ui,sans-serif}header{background:#0f3336;color:white}main,header div{max-width:1050px;margin:auto;padding:20px 24px}header div,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:22px;letter-spacing:-1px}header span{color:#94e5c8}h1{font-size:clamp(26px,4vw,39px);line-height:1.2;letter-spacing:-1px;margin:14px 0}h2{font-size:18px;margin:0 0 12px}p{margin:8px 0;color:#496462}.grid,.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.stats{grid-template-columns:repeat(4,1fr)}section,.stats div{padding:20px;background:white;border:1px solid #d9e3de;border-radius:12px;min-width:0}.stats b{font-size:30px;display:block;font-variant-numeric:tabular-nums}.accent{color:#ac4717}button,select{background:white;color:#164843;border:1px solid #a7bfba;padding:8px;border-radius:6px;cursor:pointer;font:inherit}input{width:100%;accent-color:#007660;margin:20px 0}output{font-size:26px;font-weight:bold;color:#007660}.bar{margin:9px 0 15px;height:16px;background:#e2e8e5;border-radius:4px;overflow:hidden}.bar div{background:#087664;height:100%}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid #dfebe8;white-space:nowrap}td:first-child,th:first-child{text-align:left}small{color:#53706a}footer{padding:14px 0}a{color:#076659} .scroll{overflow:auto} @media(max-width:650px){main,header div{padding:14px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats div{padding:12px}.line{flex-wrap:wrap}header span{font-size:12px}}
+</style></head><body>
+<header><div><b>Pump<span>Watch</span></b><span>Hydraulics / Test rig</span></div></header>
+<main><h1>Which leaks did the model miss?</h1>
+<p>Replay 741 recorded cycles at full cooler efficiency. Adjust the alert threshold to explore missed leaks and false alarms. This is a retrospective experiment.</p>
+<div class="stats" aria-live="polite"><div>Detected leaks<b id="det"></b></div><div>Missed leaks<b class="accent" id="miss"></b></div><div>False alarms<b id="fp"></b></div><div>Recall<b id="rec"></b></div></div>
+<div class="grid"><section><div class="line"><label for="cut"><b>Alert threshold</b></label><output id="value"></output></div>
+<input type="range" id="cut" min="0" max="1" step=".01" value="__THRESHOLD__">
+<div class="line"><button id="reset">Reset to __THRESHOLD__</button><span id="precision"></span></div><p>Flag a cycle when its __MODEL__ score reaches the cutoff. The reset value was selected on separate validation data.</p></section>
+<section><h2>Leakage detected by severity</h2><div id="bars"></div><small>Each bar shows the share detected within one recorded grade.</small></section></div>
+<section><div class="line"><h2>Cycle review</h2><select id="filter" aria-label="Review filter"><option>Missed leaks</option><option>False alarms</option><option>Detected leaks</option><option>All cycles</option></select></div><p id="count"></p>
+<div class="scroll"><table><thead><tr><th>Cycle</th><th>Grade</th><th>Flow (L/min)</th><th>Pressure (bar)</th><th>Score</th><th>Flag</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="line" style="margin-top:12px"><button id="prev">Previous</button><button id="next">Next</button></div></section>
+<footer><small><a href="https://doi.org/10.24432/C5CW21">UCI hydraulic systems</a> · Helwig, Pignanelli &amp; Schütze · CC BY 4.0 · Derived cycle statistics and model scores. For study only. No equipment control or future failure forecast.</small></footer></main>
+<script>
+const data=__RUNS__, el=id=>document.getElementById(id);
+let offset=0;
+function draw(){
+ const t=Number(el('cut').value), flag=r=>r[2]>=t, tp=r=>r[1]>0&&flag(r), fn=r=>r[1]>0&&!flag(r), fp=r=>!r[1]&&flag(r);
+ const count=f=>data.filter(f).length, n=count(tp), alerts=count(flag);
+ el('value').textContent=t.toFixed(2);el('det').textContent=n;el('miss').textContent=count(fn);el('fp').textContent=count(fp);
+ el('rec').textContent=(100*n/(n+count(fn))).toFixed(1)+'%';
+ el('precision').textContent='Precision '+(alerts?(100*n/alerts).toFixed(1)+'%':'unavailable');
+ el('bars').innerHTML=[1,2].map(g=>{let k=count(r=>r[1]==g&&flag(r)),total=count(r=>r[1]==g);return '<div class="line">'+(g==1?'Weak':'Severe')+'<b>'+k+' / '+total+'</b></div><div class="bar"><div style="width:'+100*k/total+'%"></div></div>'}).join('');
+ const show=data.filter([fn,fp,tp,()=>true][el('filter').selectedIndex]);
+ el('rows').innerHTML=show.slice(offset,offset+8).map(r=>'<tr>'+[r[0],['None','Weak','Severe'][r[1]],r[3].toFixed(2),r[4].toFixed(2),r[2].toFixed(4),flag(r)?'Yes':'No'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ el('count').textContent=show.length?(offset+1)+'–'+Math.min(offset+8,show.length)+' of '+show.length:'No matching cycles';
+ el('prev').disabled=!offset;el('next').disabled=offset+8>=show.length;
+}
+el('cut').oninput=el('filter').onchange=()=>{offset=0;draw()};
+el('reset').onclick=()=>{el('cut').value=__THRESHOLD__;offset=0;draw()};
+el('next').onclick=()=>{offset+=8;draw()};el('prev').onclick=()=>{offset-=8;draw()};draw()
+</script></body></html>

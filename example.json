@@ -1,0 +1,12 @@
+{
+  "flow": 6.530103,
+  "flow_sd": 2.952906,
+  "pressure": 160.671128,
+  "pressure_sd": 13.998644,
+  "power": 2564.397967,
+  "power_sd": 185.552162,
+  "vibration": 0.5433,
+  "vibration_sd": 0.025381,
+  "temperature": 35.790117,
+  "temperature_sd": 0.151312
+}

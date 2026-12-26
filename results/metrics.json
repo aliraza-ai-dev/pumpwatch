@@ -1,0 +1,13 @@
+{
+  "model": "Forest",
+  "threshold": 0.35,
+  "average_precision": 1.0,
+  "roc_auc": 1.0,
+  "TN": 413,
+  "FP": 0,
+  "FN": 107,
+  "TP": 221,
+  "precision": 1.0,
+  "recall": 0.6737804878048781,
+  "F2": 0.720808871493803
+}
